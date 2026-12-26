@@ -43,7 +43,7 @@ function NodeCard({ person, onSelect, tone = 'default' }) {
   );
 }
 
-function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
+function TreeBranch({ personId, graphIndex, onSelect, onViewBranch, visited = new Set() }) {
   if (!personId || visited.has(personId)) return null;
   const person = graphIndex.personMap.get(personId);
   if (!person) return null;
@@ -91,10 +91,10 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
               {partnerParents.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => onSelect(primaryPartner.id)}
+                  onClick={() => onViewBranch?.(partnerParents[0].id)}
                   className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 hover:bg-rose-100"
                 >
-                  ↑ Orang tua ({partnerParents.length})
+                  ↑ Pohon {primaryPartner.full_name.split(' ')[0]}
                 </button>
               )}
             </div>
@@ -141,6 +141,7 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
                     personId={child.id}
                     graphIndex={graphIndex}
                     onSelect={onSelect}
+                    onViewBranch={onViewBranch}
                     visited={nextVisited}
                   />
                 </div>
@@ -153,7 +154,7 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
   );
 }
 
-export default function FamilyTreeChart({ rootId, persons, graphIndex, onSelect }) {
+export default function FamilyTreeChart({ rootId, persons, graphIndex, onSelect, onViewBranch }) {
   // Jika rootId belum ditentukan, pilih orang paling atas (tanpa orang tua)
   const effectiveRootId =
     rootId && graphIndex.personMap.has(rootId)
@@ -175,6 +176,7 @@ export default function FamilyTreeChart({ rootId, persons, graphIndex, onSelect 
           personId={effectiveRootId}
           graphIndex={graphIndex}
           onSelect={onSelect}
+          onViewBranch={onViewBranch}
         />
       </div>
     </div>

@@ -129,6 +129,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
 
   const [selectedPersonId, setSelectedPersonId] = useState(null);
+  const [treeRootOverrideId, setTreeRootOverrideId] = useState(null);
   const [showRelationModal, setShowRelationModal] = useState(false);
   const [showBackupMenu, setShowBackupMenu] = useState(false);
   const [canEdit, setCanEdit] = useState(() => localStorage.getItem('silsilah_edit_unlocked') === '1');
@@ -1021,14 +1022,26 @@ export default function App() {
           <p className="py-10 text-center text-sm text-slate-500">Memuat data silsilah...</p>
         ) : tab === 'semua' ? (
           <section className="space-y-3">
-            <p className="text-center text-xs text-slate-500">
-              Ketuk foto siapa saja untuk melihat detail keluarga. Geser ke samping jika bagan melebar.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-500">
+                Ketuk foto untuk detail, atau klik <strong>↑ Pohon ...</strong> untuk menelusuri jalur keluarga pasangan.
+              </p>
+              {treeRootOverrideId && (
+                <button
+                  type="button"
+                  onClick={() => setTreeRootOverrideId(null)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                >
+                  <Home className="h-3.5 w-3.5" /> Kembali ke Awal
+                </button>
+              )}
+            </div>
             <FamilyTreeChart
-              rootId={branches[0]?.root_person_id}
+              rootId={treeRootOverrideId || branches[0]?.root_person_id}
               persons={persons}
               graphIndex={graphIndex}
               onSelect={(id) => setSelectedPersonId(id)}
+              onViewBranch={(parentId) => setTreeRootOverrideId(parentId)}
             />
           </section>
         ) : tab === 'fokus' ? (
