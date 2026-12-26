@@ -70,20 +70,20 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
 
   return (
     <div className="flex flex-col items-center">
-      {/* Couple row */}
-      <div className="flex items-end">
+      {/* Couple row — sejajar horizontal */}
+      <div className="flex items-center">
         <NodeCard person={person} onSelect={onSelect} />
         {primaryPartner && (
           <>
-            <div className="mb-10 flex items-center">
+            <div className="flex items-center">
               <div className="h-0.5 w-3 bg-rose-300" />
               <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-100 text-rose-500" />
               <div className="h-0.5 w-3 bg-rose-300" />
             </div>
-            <div className="flex flex-col items-center">
+            <div className="relative flex flex-col items-center">
               {partnerParents.length > 0 && (
-                <div className="flex flex-col items-center">
-                  <div className="flex items-start justify-center">
+                <div className="absolute bottom-full left-1/2 flex -translate-x-1/2 flex-col items-center">
+                  <div className="flex items-end justify-center">
                     {partnerParents.map((par, idx) => {
                       const isFirst = idx === 0;
                       const isLast = idx === partnerParents.length - 1;
