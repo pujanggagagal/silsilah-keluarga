@@ -55,6 +55,14 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
   const primaryPartner = partners.find((p) => p.partner)?.partner || null;
   if (primaryPartner) nextVisited.add(primaryPartner.id);
 
+  // Orang tua dari sisi pasangan (mis. orang tua dari Ibu), jika belum tampil di atas
+  const partnerParents = primaryPartner
+    ? graphIndex
+        .getParents(primaryPartner.id)
+        .map((p) => p.person)
+        .filter((par) => par && !nextVisited.has(par.id))
+    : [];
+
   const children = graphIndex
     .getChildren(personId)
     .map((c) => c.person)
@@ -63,16 +71,47 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
   return (
     <div className="flex flex-col items-center">
       {/* Couple row */}
-      <div className="flex items-center">
+      <div className="flex items-end">
         <NodeCard person={person} onSelect={onSelect} />
         {primaryPartner && (
           <>
-            <div className="flex items-center">
+            <div className="mb-10 flex items-center">
               <div className="h-0.5 w-3 bg-rose-300" />
               <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-100 text-rose-500" />
               <div className="h-0.5 w-3 bg-rose-300" />
             </div>
-            <NodeCard person={primaryPartner} onSelect={onSelect} tone="partner" />
+            <div className="flex flex-col items-center">
+              {partnerParents.length > 0 && (
+                <div className="flex flex-col items-center">
+                  <div className="flex items-start justify-center">
+                    {partnerParents.map((par, idx) => {
+                      const isFirst = idx === 0;
+                      const isLast = idx === partnerParents.length - 1;
+                      const isOnly = partnerParents.length === 1;
+                      return (
+                        <div key={par.id} className="relative flex flex-col items-center px-2 pb-4">
+                          <NodeCard person={par} onSelect={onSelect} />
+                          <div className="absolute bottom-0 left-1/2 h-4 w-0.5 -translate-x-1/2 bg-rose-300" />
+                          {!isOnly && (
+                            <div
+                              className={`absolute bottom-0 h-0.5 bg-rose-300 ${
+                                isFirst
+                                  ? 'left-1/2 right-0'
+                                  : isLast
+                                  ? 'left-0 right-1/2'
+                                  : 'left-0 right-0'
+                              }`}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="h-4 w-0.5 bg-rose-300" />
+                </div>
+              )}
+              <NodeCard person={primaryPartner} onSelect={onSelect} tone="partner" />
+            </div>
           </>
         )}
       </div>
