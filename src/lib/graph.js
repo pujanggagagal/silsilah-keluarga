@@ -54,6 +54,12 @@ export function buildGraphIndex(persons = [], unions = [], unionChildren = []) {
     return res;
   }
 
+  function getBirthSortKey(person) {
+    if (person?.birth_date) return person.birth_date;
+    if (person?.birth_year) return `${person.birth_year}-99-99`;
+    return '9999-99-99';
+  }
+
   function getChildren(personId) {
     const seen = new Set();
     const res = [];
@@ -65,6 +71,7 @@ export function buildGraphIndex(persons = [], unions = [], unionChildren = []) {
         }
       }
     }
+    res.sort((a, b) => getBirthSortKey(a.person).localeCompare(getBirthSortKey(b.person)));
     return res;
   }
 
