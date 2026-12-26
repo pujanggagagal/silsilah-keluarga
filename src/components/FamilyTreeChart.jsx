@@ -86,23 +86,17 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
               <Heart className="h-3.5 w-3.5 shrink-0 fill-rose-100 text-rose-500" />
               <div className="h-0.5 w-3 bg-rose-300" />
             </div>
-            <div className="relative flex flex-col items-center">
-              {partnerParents.length > 0 && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 flex flex-col items-start pl-24">
-                  <div className="flex items-end justify-center rounded-2xl border border-rose-200/80 bg-rose-50/40 p-1 shadow-sm">
-                    {partnerParents.map((par) => (
-                      <div key={par.id} className="pointer-events-auto px-1">
-                        <NodeCard person={par} onSelect={onSelect} />
-                      </div>
-                    ))}
-                  </div>
-                  {/* Label kecil penghubung ke pasangan */}
-                  <div className="ml-2 mt-0.5 flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-medium text-rose-700">
-                    <span>↑ Orang tua {primaryPartner.full_name.split(' ')[0]}</span>
-                  </div>
-                </div>
-              )}
+            <div className="flex flex-col items-center gap-1">
               <NodeCard person={primaryPartner} onSelect={onSelect} tone="partner" />
+              {partnerParents.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onSelect(primaryPartner.id)}
+                  className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 hover:bg-rose-100"
+                >
+                  ↑ Orang tua ({partnerParents.length})
+                </button>
+              )}
             </div>
           </>
         )}
