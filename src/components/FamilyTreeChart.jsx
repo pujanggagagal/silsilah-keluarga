@@ -82,7 +82,7 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
             </div>
             <div className="relative flex flex-col items-center">
               {partnerParents.length > 0 && (
-                <div className="absolute bottom-full left-1/2 flex -translate-x-1/2 flex-col items-center">
+                <div className="absolute bottom-full left-8 flex flex-col items-center">
                   <div className="flex items-end justify-center">
                     {partnerParents.map((par, idx) => {
                       const isFirst = idx === 0;
