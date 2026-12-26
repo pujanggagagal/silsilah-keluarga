@@ -70,8 +70,14 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
 
   return (
     <div className="flex flex-col items-center">
-      {/* Couple row — sejajar horizontal */}
-      <div className="flex items-center">
+      {/* Couple row — kotak luar per keluarga inti */}
+      <div
+        className={`flex items-center ${
+          primaryPartner
+            ? 'rounded-2xl border border-slate-200/90 bg-white/80 p-1.5 shadow-sm'
+            : ''
+        }`}
+      >
         <NodeCard person={person} onSelect={onSelect} />
         {primaryPartner && (
           <>
