@@ -88,34 +88,18 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
             </div>
             <div className="relative flex flex-col items-center">
               {partnerParents.length > 0 && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 flex flex-col items-start pl-24">
-                  <div className="flex items-end justify-center">
-                    {partnerParents.map((par, idx) => {
-                      const isFirst = idx === 0;
-                      const isLast = idx === partnerParents.length - 1;
-                      const isOnly = partnerParents.length === 1;
-                      return (
-                        <div key={par.id} className="pointer-events-auto relative flex flex-col items-center px-2 pb-4">
-                          <NodeCard person={par} onSelect={onSelect} />
-                          <div className="absolute bottom-0 left-1/2 h-4 w-0.5 -translate-x-1/2 bg-rose-300" />
-                          {!isOnly && (
-                            <div
-                              className={`absolute bottom-0 h-0.5 bg-rose-300 ${
-                                isFirst
-                                  ? 'left-1/2 right-0'
-                                  : isLast
-                                  ? 'left-0 right-1/2'
-                                  : 'left-0 right-0'
-                              }`}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 flex flex-col items-start pl-24">
+                  <div className="flex items-end justify-center rounded-2xl border border-rose-200/80 bg-rose-50/40 p-1 shadow-sm">
+                    {partnerParents.map((par) => (
+                      <div key={par.id} className="pointer-events-auto px-1">
+                        <NodeCard person={par} onSelect={onSelect} />
+                      </div>
+                    ))}
                   </div>
-                  {/* Garis sambung lurus ke tengah foto pasangan */}
-                  <div className="h-4 w-0.5 -ml-6 self-start bg-rose-300" />
-                  <div className="absolute bottom-4 left-0 h-0.5 w-20 bg-rose-300" />
+                  {/* Label kecil penghubung ke pasangan */}
+                  <div className="ml-2 mt-0.5 flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-medium text-rose-700">
+                    <span>↑ Orang tua {primaryPartner.full_name.split(' ')[0]}</span>
+                  </div>
                 </div>
               )}
               <NodeCard person={primaryPartner} onSelect={onSelect} tone="partner" />
