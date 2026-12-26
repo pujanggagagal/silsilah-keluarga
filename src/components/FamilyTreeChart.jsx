@@ -135,6 +135,8 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
               const isFirst = idx === 0;
               const isLast = idx === children.length - 1;
               const isOnly = children.length === 1;
+              const hasPartner = graphIndex.getPartners(child.id).some((p) => p.partner);
+              const lineOffsetClass = hasPartner ? 'left-[62px]' : 'left-1/2 -translate-x-1/2';
 
               return (
                 <div key={child.id} className="relative flex flex-col items-center px-2.5 pt-5">
@@ -143,15 +145,19 @@ function TreeBranch({ personId, graphIndex, onSelect, visited = new Set() }) {
                     <div
                       className={`absolute top-0 h-0.5 bg-slate-300 ${
                         isFirst
-                          ? 'left-1/2 right-0'
+                          ? hasPartner
+                            ? 'left-[62px] right-0'
+                            : 'left-1/2 right-0'
                           : isLast
-                          ? 'left-0 right-1/2'
+                          ? hasPartner
+                            ? 'left-0 right-[calc(100%-62px)]'
+                            : 'left-0 right-1/2'
                           : 'left-0 right-0'
                       }`}
                     />
                   )}
-                  {/* Vertical drop line into child center */}
-                  <div className="absolute left-1/2 top-0 h-5 w-0.5 -translate-x-1/2 bg-slate-300" />
+                  {/* Vertical drop line directly into child's photo card center */}
+                  <div className={`absolute top-0 h-5 w-0.5 bg-slate-300 ${lineOffsetClass}`} />
 
                   <TreeBranch
                     personId={child.id}
