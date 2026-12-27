@@ -64,9 +64,9 @@ function CoupleBox({ person, partner, onSelect, compact = false, onViewBranch })
         <button
           type="button"
           onClick={() => onViewBranch(partner.id)}
-          className="mt-1 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[9px] font-medium text-slate-600 hover:border-emerald-500 hover:text-emerald-700"
+          className="mt-1 max-w-[200px] truncate rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[9.5px] font-medium text-slate-600 hover:border-emerald-500 hover:text-emerald-700"
         >
-          ↑ Pohon {partner.full_name.split(' ')[0]}
+          ↑ Silsilah {partner.full_name}
         </button>
       )}
     </div>
