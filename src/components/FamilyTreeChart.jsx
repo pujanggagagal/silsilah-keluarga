@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Home, ChevronDown, ChevronRight } from 'lucide-react';
+import { Home, ChevronDown, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
 import { getAvatarUrl } from '../lib/supabase';
 
 function TreeAvatar({ person, size = 'md' }) {
   const url = getAvatarUrl(person?.photo_path);
   const cls = size === 'sm' ? 'h-10 w-10 text-xs' : 'h-12 w-12 text-sm';
+  const almFilter = !person?.is_living ? 'grayscale-[45%] opacity-90' : '';
   if (url) {
     return (
       <img
         src={url}
         alt={person.full_name}
-        className={`${cls} shrink-0 rounded-full object-cover ring-1 ring-slate-200`}
+        className={`${cls} ${almFilter} shrink-0 rounded-full object-cover ring-1 ring-slate-200`}
       />
     );
   }
@@ -144,6 +145,7 @@ export default function FamilyTreeChart({
   onResetRoot,
 }) {
   const [collapsedIds, setCollapsedIds] = useState(() => new Set());
+  const [zoom, setZoom] = useState(1);
 
   function toggleCollapse(id) {
     setCollapsedIds((prev) => {
@@ -200,8 +202,45 @@ export default function FamilyTreeChart({
         </div>
       )}
 
+      {/* Header Judul Dinamis + Zoom Controls (lightweight glass) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/80 px-3.5 py-2 shadow-sm backdrop-blur-sm">
+        <p className="text-xs font-bold text-slate-800">
+          Silsilah Keluarga Besar{' '}
+          <span className="text-emerald-700">{rootPerson?.full_name}</span>
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(1))))}
+            title="Perkecil"
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(1)}
+            title="Reset zoom"
+            className="min-w-[44px] rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(1))))}
+            title="Perbesar"
+            className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mx-auto flex w-max min-w-full flex-col items-center">
+        <div
+          className="mx-auto flex w-max min-w-full flex-col items-center origin-top transition-transform duration-150"
+          style={{ transform: `scale(${zoom})` }}
+        >
           {/* LEVEL 1: MASTER / ROOT */}
           <div className="relative flex flex-col items-center">
             <CoupleBox
