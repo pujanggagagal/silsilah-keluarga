@@ -1038,10 +1038,12 @@ export default function App() {
             </div>
             <FamilyTreeChart
               rootId={treeRootOverrideId || branches[0]?.root_person_id}
+              mainRootId={branches[0]?.root_person_id || persons.find((p) => graphIndex.getParents(p.id).length === 0)?.id || persons[0]?.id}
               persons={persons}
               graphIndex={graphIndex}
               onSelect={(id) => setSelectedPersonId(id)}
               onViewBranch={(parentId) => setTreeRootOverrideId(parentId)}
+              onResetRoot={() => setTreeRootOverrideId(null)}
             />
           </section>
         ) : tab === 'fokus' ? (
@@ -1415,6 +1417,11 @@ export default function App() {
           onFocus={(id) => {
             setPivotId(id);
             setTab('fokus');
+            setSelectedPersonId(null);
+          }}
+          onSetMaster={(id) => {
+            setTreeRootOverrideId(id);
+            setTab('semua');
             setSelectedPersonId(null);
           }}
           onEdit={openEditForm}

@@ -46,6 +46,7 @@ export default function PersonDetailSheet({
   graphIndex,
   onClose,
   onFocus,
+  onSetMaster,
   onEdit,
   onSoftDelete,
   onUploadAvatar,
@@ -233,6 +234,18 @@ export default function PersonDetailSheet({
               </a>
             )}
           </div>
+
+          {/* Tombol Jadikan Master di Pohon Silsilah (semua mode) */}
+          {onSetMaster && (
+            <button
+              type="button"
+              onClick={() => onSetMaster(person.id)}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+            >
+              <Crosshair className="h-4 w-4" />
+              Jadikan Master di Pohon Silsilah
+            </button>
+          )}
 
           {/* Primary Actions (hanya Mode Edit) */}
           {canEdit && (
