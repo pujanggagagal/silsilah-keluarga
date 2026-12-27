@@ -130,6 +130,8 @@ export default function App() {
 
   const [selectedPersonId, setSelectedPersonId] = useState(null);
   const [treeRootOverrideId, setTreeRootOverrideId] = useState(null);
+  const [treeTrail, setTreeTrail] = useState([]);
+  const [treeSearch, setTreeSearch] = useState('');
   const [showRelationModal, setShowRelationModal] = useState(false);
   const [showBackupMenu, setShowBackupMenu] = useState(false);
   const [canEdit, setCanEdit] = useState(() => localStorage.getItem('silsilah_edit_unlocked') === '1');
@@ -323,14 +325,27 @@ export default function App() {
         });
         flashNotice('Data anggota berhasil diperbarui.');
       } else {
-        // Cegah input nama ganda yang sama persis
-        const normalizedNewName = payload.full_name.trim().toLowerCase();
-        const duplicate = persons.find(
-          (p) => p.full_name?.trim().toLowerCase() === normalizedNewName
-        );
+        // Cegah input nama ganda atau mirip (fuzzy match ringan: abaikan gelar H./Hj./Alm.)
+        const stripTitle = (str) =>
+          (str || '')
+            .toLowerCase()
+            .replace(/\b(h|hj|alm|almarhum|almarhumah|dr|drs|ir|kh)\b\.?/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const normalizedNewName = stripTitle(payload.full_name);
+        const duplicate = persons.find((p) => {
+          const existing = stripTitle(p.full_name);
+          if (!existing || !normalizedNewName) return false;
+          return (
+            existing === normalizedNewName ||
+            (normalizedNewName.length >= 6 &&
+              (existing.includes(normalizedNewName) || normalizedNewName.includes(existing)))
+          );
+        });
         if (duplicate) {
           throw new Error(
-            `Data "${duplicate.full_name}" sudah ada di silsilah! Jangan input 2 kali agar tidak double.`
+            `Data mirip "${duplicate.full_name}" sudah ada di silsilah! Periksa dulu agar tidak double.`
           );
         }
 
@@ -692,7 +707,9 @@ export default function App() {
       `silsilah-backup-${new Date().toISOString().slice(0, 10)}.json`,
       'application/json'
     );
+    localStorage.setItem('silsilah_last_backup', new Date().toISOString());
     setShowBackupMenu(false);
+    flashNotice('Backup JSON berhasil diunduh.');
   }
 
   function handleBackupCsv() {
@@ -701,7 +718,9 @@ export default function App() {
       `silsilah-anggota-${new Date().toISOString().slice(0, 10)}.csv`,
       'text/csv;charset=utf-8'
     );
+    localStorage.setItem('silsilah_last_backup', new Date().toISOString());
     setShowBackupMenu(false);
+    flashNotice('Backup CSV berhasil diunduh.');
   }
 
   const filteredPersons = persons.filter((p) => {
@@ -1044,6 +1063,108 @@ export default function App() {
           <p className="py-10 text-center text-sm text-slate-500">Memuat data silsilah...</p>
         ) : tab === 'semua' ? (
           <section className="space-y-3">
+            {/* Pengingat Backup Bulanan (hanya Mode Edit) */}
+            {canEdit &&
+              (() => {
+                const last = localStorage.getItem('silsilah_last_backup');
+                const daysSince = last
+                  ? Math.floor((Date.now() - new Date(last).getTime()) / (1000 * 60 * 60 * 24))
+                  : 999;
+                if (daysSince < 30 || persons.length === 0) return null;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <span>
+                      Pengingat: {last ? `Sudah ${daysSince} hari sejak backup terakhir.` : 'Belum ada backup lokal.'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleBackupJson}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 font-medium text-white hover:bg-amber-700"
+                    >
+                      Backup JSON Sekarang
+                    </button>
+                  </div>
+                );
+              })()}
+
+            {/* Cari Nama Cepat -> Lompat ke Pohon */}
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Cari nama untuk langsung lompat ke pohonnya..."
+                value={treeSearch}
+                onChange={(e) => setTreeSearch(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm shadow-sm focus:border-emerald-500 focus:outline-none"
+              />
+              {treeSearch.trim().length > 0 && (
+                <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+                  {persons
+                    .filter((p) => {
+                      const q = treeSearch.trim().toLowerCase();
+                      return (
+                        p.full_name?.toLowerCase().includes(q) ||
+                        p.nickname?.toLowerCase().includes(q)
+                      );
+                    })
+                    .slice(0, 8)
+                    .map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setTreeRootOverrideId(p.id);
+                          setTreeTrail((prev) =>
+                            prev[prev.length - 1] === p.id ? prev : [...prev.slice(-4), p.id]
+                          );
+                          setTreeSearch('');
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs hover:bg-emerald-50"
+                      >
+                        <Avatar person={p} size="sm" />
+                        <span className="font-semibold text-slate-900">{p.full_name}</span>
+                        {p.nickname && <span className="text-slate-400">({p.nickname})</span>}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            {/* Breadcrumb / Jejak Jelajah */}
+            {treeTrail.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTreeRootOverrideId(null);
+                    setTreeTrail([]);
+                  }}
+                  className="font-semibold text-emerald-700 hover:underline"
+                >
+                  Pohon Utama
+                </button>
+                {treeTrail.map((tid, i) => {
+                  const tp = graphIndex.personMap.get(tid);
+                  if (!tp) return null;
+                  return (
+                    <span key={`${tid}-${i}`} className="inline-flex items-center gap-1">
+                      <span>→</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTreeRootOverrideId(tid);
+                          setTreeTrail((prev) => prev.slice(0, i + 1));
+                        }}
+                        className="hover:text-emerald-700 hover:underline"
+                      >
+                        {tp.full_name.split(' ')[0]}
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
                 Ketuk kartu siapa saja untuk <strong>langsung menjadikannya Master</strong> pohon.
@@ -1051,7 +1172,10 @@ export default function App() {
               {treeRootOverrideId && (
                 <button
                   type="button"
-                  onClick={() => setTreeRootOverrideId(null)}
+                  onClick={() => {
+                    setTreeRootOverrideId(null);
+                    setTreeTrail([]);
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
                 >
                   <Home className="h-3.5 w-3.5" /> Kembali ke Pohon Utama
@@ -1073,10 +1197,21 @@ export default function App() {
                   setSelectedPersonId(id);
                 } else {
                   setTreeRootOverrideId(id);
+                  setTreeTrail((prev) =>
+                    prev[prev.length - 1] === id ? prev : [...prev.slice(-4), id]
+                  );
                 }
               }}
-              onViewBranch={(parentId) => setTreeRootOverrideId(parentId)}
-              onResetRoot={() => setTreeRootOverrideId(null)}
+              onViewBranch={(parentId) => {
+                setTreeRootOverrideId(parentId);
+                setTreeTrail((prev) =>
+                  prev[prev.length - 1] === parentId ? prev : [...prev.slice(-4), parentId]
+                );
+              }}
+              onResetRoot={() => {
+                setTreeRootOverrideId(null);
+                setTreeTrail([]);
+              }}
             />
           </section>
         ) : tab === 'fokus' ? (

@@ -1,4 +1,5 @@
-import { Home } from 'lucide-react';
+import { useState } from 'react';
+import { Home, ChevronDown, ChevronRight } from 'lucide-react';
 import { getAvatarUrl } from '../lib/supabase';
 
 function TreeAvatar({ person, size = 'md' }) {
@@ -142,6 +143,17 @@ export default function FamilyTreeChart({
   onViewBranch,
   onResetRoot,
 }) {
+  const [collapsedIds, setCollapsedIds] = useState(() => new Set());
+
+  function toggleCollapse(id) {
+    setCollapsedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   const effectiveRootId =
     rootId && graphIndex.personMap.has(rootId)
       ? rootId
@@ -223,6 +235,11 @@ export default function FamilyTreeChart({
                     ? graphIndex.getParents(primaryPartner.id).map((p) => p.person).filter(Boolean)
                     : [];
 
+                  const hasDescendants = graphIndex
+                    .getChildren(child.id)
+                    .some((c) => c.person && !colVisited.has(c.person.id));
+                  const isCollapsed = collapsedIds.has(child.id);
+
                   return (
                     <div key={child.id} className="relative flex flex-col items-start px-5 pt-6">
                       {/* Garis horizontal antar kolom anak */}
@@ -252,13 +269,33 @@ export default function FamilyTreeChart({
                         }
                       />
 
-                      <VerticalDescendants
-                        parentId={child.id}
-                        graphIndex={graphIndex}
-                        onSelect={onSelect}
-                        onViewBranch={onViewBranch}
-                        visited={colVisited}
-                      />
+                      {hasDescendants && (
+                        <button
+                          type="button"
+                          onClick={() => toggleCollapse(child.id)}
+                          className="ml-3 mt-1.5 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-emerald-500 hover:text-emerald-700"
+                        >
+                          {isCollapsed ? (
+                            <>
+                              <ChevronRight className="h-3 w-3" /> Buka Cabang
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3 w-3" /> Tutup Cabang
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      {!isCollapsed && (
+                        <VerticalDescendants
+                          parentId={child.id}
+                          graphIndex={graphIndex}
+                          onSelect={onSelect}
+                          onViewBranch={onViewBranch}
+                          visited={colVisited}
+                        />
+                      )}
                     </div>
                   );
                 })}
