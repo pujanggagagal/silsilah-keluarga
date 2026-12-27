@@ -63,6 +63,7 @@ export default function PersonDetailSheet({
   const [childUnionId, setChildUnionId] = useState('');
   const [childType, setChildType] = useState('kandung');
   const [busy, setBusy] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   if (!person) return null;
 
@@ -137,11 +138,18 @@ export default function PersonDetailSheet({
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={person.full_name}
-                  className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200"
-                />
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  title="Ketuk untuk memperbesar foto"
+                  className="block rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                >
+                  <img
+                    src={avatarUrl}
+                    alt={person.full_name}
+                    className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200 transition hover:opacity-90"
+                  />
+                </button>
               ) : (
                 <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 text-2xl font-bold text-emerald-700">
                   {person.full_name?.slice(0, 1).toUpperCase()}
@@ -440,6 +448,29 @@ export default function PersonDetailSheet({
           </div>
         </div>
       </div>
+
+      {previewOpen && avatarUrl && (
+        <div
+          onClick={() => setPreviewOpen(false)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(false)}
+            aria-label="Tutup foto"
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={avatarUrl}
+            alt={person.full_name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[80vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+          />
+          <p className="mt-3 text-sm font-semibold text-white">{person.full_name}</p>
+        </div>
+      )}
     </div>
   );
 }
