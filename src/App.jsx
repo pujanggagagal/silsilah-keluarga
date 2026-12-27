@@ -1598,6 +1598,17 @@ export default function App() {
           onAddPartner={handleAddPartner}
           onRemovePartner={handleRemovePartner}
           onAddChild={handleAddChild}
+          onQuickCreateRelation={(targetPersonId, relationType) => {
+            setSelectedPersonId(null);
+            setPivotId(targetPersonId);
+            setEditingPersonId(null);
+            setFormRelationContext(relationType);
+            setParentTargetPersonId(targetPersonId);
+            setForm(INITIAL_FORM);
+            setFormPhotoFile(null);
+            setFormPhotoPreview('');
+            setShowForm(true);
+          }}
           canEdit={canEdit}
         />
       )}

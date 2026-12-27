@@ -53,6 +53,7 @@ export default function PersonDetailSheet({
   onAddPartner,
   onRemovePartner,
   onAddChild,
+  onQuickCreateRelation,
   canEdit = false,
 }) {
   const fileRef = useRef(null);
@@ -316,9 +317,20 @@ export default function PersonDetailSheet({
 
           {/* Pasangan */}
           <div className="space-y-2 border-t border-slate-100 pt-3">
-            <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <Heart className="h-3.5 w-3.5" /> Pasangan ({partners.length})
-            </h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Heart className="h-3.5 w-3.5" /> Pasangan ({partners.length})
+              </h4>
+              {canEdit && onQuickCreateRelation && (
+                <button
+                  type="button"
+                  onClick={() => onQuickCreateRelation(person.id, 'partner')}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                >
+                  <UserPlus className="h-3 w-3" /> Input Pasangan Baru
+                </button>
+              )}
+            </div>
             {partners.length > 0 && (
               <div className="flex flex-col gap-2">
                 {partners.map(({ union, partner }) => (
@@ -377,9 +389,20 @@ export default function PersonDetailSheet({
 
           {/* Anak */}
           <div className="space-y-2 border-t border-slate-100 pt-3">
-            <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <Users className="h-3.5 w-3.5" /> Anak ({children.length})
-            </h4>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Users className="h-3.5 w-3.5" /> Anak ({children.length})
+              </h4>
+              {canEdit && onQuickCreateRelation && (
+                <button
+                  type="button"
+                  onClick={() => onQuickCreateRelation(person.id, 'child')}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-700"
+                >
+                  <UserPlus className="h-3 w-3" /> Input Anak Baru
+                </button>
+              )}
+            </div>
             {children.length > 0 && (
               <div className="flex flex-col gap-2">
                 {children.map(({ person: ch, relation_type }) => (
