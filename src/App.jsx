@@ -1165,23 +1165,9 @@ export default function App() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-slate-500">
-                Ketuk kartu siapa saja untuk <strong>langsung menjadikannya Master</strong> pohon.
-              </p>
-              {treeRootOverrideId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTreeRootOverrideId(null);
-                    setTreeTrail([]);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                >
-                  <Home className="h-3.5 w-3.5" /> Kembali ke Pohon Utama
-                </button>
-              )}
-            </div>
+            <p className="text-xs text-slate-500">
+              Ketuk kartu siapa saja untuk <strong>langsung menjadikannya Master</strong> pohon.
+            </p>
             <FamilyTreeChart
               rootId={treeRootOverrideId || branches[0]?.root_person_id}
               mainRootId={branches[0]?.root_person_id || persons.find((p) => graphIndex.getParents(p.id).length === 0)?.id || persons[0]?.id}
