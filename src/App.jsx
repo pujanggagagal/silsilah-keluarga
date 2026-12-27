@@ -1024,7 +1024,7 @@ export default function App() {
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
-                Ketuk foto untuk detail, atau klik <strong>↑ Pohon ...</strong> untuk menelusuri jalur keluarga pasangan.
+                Ketuk kartu siapa saja untuk <strong>langsung menjadikannya Master</strong> pohon.
               </p>
               {treeRootOverrideId && (
                 <button
@@ -1032,7 +1032,7 @@ export default function App() {
                   onClick={() => setTreeRootOverrideId(null)}
                   className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
                 >
-                  <Home className="h-3.5 w-3.5" /> Kembali ke Awal
+                  <Home className="h-3.5 w-3.5" /> Kembali ke Pohon Utama
                 </button>
               )}
             </div>
@@ -1041,7 +1041,18 @@ export default function App() {
               mainRootId={branches[0]?.root_person_id || persons.find((p) => graphIndex.getParents(p.id).length === 0)?.id || persons[0]?.id}
               persons={persons}
               graphIndex={graphIndex}
-              onSelect={(id) => setSelectedPersonId(id)}
+              onSelect={(id) => {
+                const currentRoot =
+                  treeRootOverrideId ||
+                  branches[0]?.root_person_id ||
+                  persons.find((p) => graphIndex.getParents(p.id).length === 0)?.id ||
+                  persons[0]?.id;
+                if (id === currentRoot) {
+                  setSelectedPersonId(id);
+                } else {
+                  setTreeRootOverrideId(id);
+                }
+              }}
               onViewBranch={(parentId) => setTreeRootOverrideId(parentId)}
               onResetRoot={() => setTreeRootOverrideId(null)}
             />
