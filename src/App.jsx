@@ -323,6 +323,28 @@ export default function App() {
         });
         flashNotice('Data anggota berhasil diperbarui.');
       } else {
+        // Cegah input nama ganda yang sama persis
+        const normalizedNewName = payload.full_name.trim().toLowerCase();
+        const duplicate = persons.find(
+          (p) => p.full_name?.trim().toLowerCase() === normalizedNewName
+        );
+        if (duplicate) {
+          throw new Error(
+            `Data "${duplicate.full_name}" sudah ada di silsilah! Jangan input 2 kali agar tidak double.`
+          );
+        }
+
+        // Kunci maksimal 2 orang tua per orang
+        if (formRelationContext === 'parent') {
+          const targetChildId = parentTargetPersonId || pivotId;
+          const existingParents = graphIndex.getParents(targetChildId);
+          if (existingParents.length >= 2) {
+            throw new Error(
+              'Orang tua sudah lengkap (2 orang). Tidak bisa menambahkan orang tua lagi.'
+            );
+          }
+        }
+
         const { data, error } = await supabase
           .from('persons')
           .insert({ ...payload, primary_branch_id: defaultBranchId })
