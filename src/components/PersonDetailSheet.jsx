@@ -302,19 +302,6 @@ export default function PersonDetailSheet({
             )}
           </div>
 
-          {/* Filter Cepat Relasi (hanya Mode Edit) */}
-          {canEdit && (
-            <div className="border-t border-slate-100 pt-3">
-              <input
-                type="text"
-                placeholder="Cari cepat nama untuk dihubungkan sebagai pasangan/anak..."
-                value={relationQuery}
-                onChange={(e) => setRelationQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-            </div>
-          )}
-
           {/* Pasangan */}
           <div className="space-y-2 border-t border-slate-100 pt-3">
             <div className="flex items-center justify-between gap-2">
@@ -360,31 +347,6 @@ export default function PersonDetailSheet({
                 ))}
               </div>
             )}
-            {canEdit && (
-              <div className="flex gap-2">
-                <select
-                  value={partnerId}
-                  onChange={(e) => setPartnerId(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
-                >
-                  <option value="">+ Hubungkan pasangan...</option>
-                  <option value="__unknown__">(Pasangan belum diketahui)</option>
-                  {otherPersons.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.full_name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={!partnerId || busy}
-                  onClick={handleAddPartner}
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
-                >
-                  <UserPlus className="h-3.5 w-3.5" /> Tambah
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Anak */}
@@ -419,54 +381,6 @@ export default function PersonDetailSheet({
                   </button>
                 ))}
               </div>
-            )}
-            {canEdit && (
-              <>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <select
-                    value={childId}
-                    onChange={(e) => setChildId(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-2 focus:border-emerald-500 focus:outline-none"
-                  >
-                    <option value="">+ Hubungkan anak...</option>
-                    {otherPersons.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.full_name}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={childType}
-                    onChange={(e) => setChildType(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
-                  >
-                    <option value="kandung">Kandung</option>
-                    <option value="angkat">Angkat</option>
-                    <option value="tiri">Tiri</option>
-                  </select>
-                </div>
-                {partners.length > 1 && (
-                  <select
-                    value={childUnionId}
-                    onChange={(e) => setChildUnionId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
-                  >
-                    {partners.map(({ union, partner }) => (
-                      <option key={union.id} value={union.id}>
-                        Dari pernikahan dengan: {partner ? partner.full_name : 'Belum diketahui'}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <button
-                  type="button"
-                  disabled={!childId || busy}
-                  onClick={handleAddChild}
-                  className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
-                >
-                  <UserPlus className="h-3.5 w-3.5" /> Hubungkan Sebagai Anak
-                </button>
-              </>
             )}
           </div>
         </div>
